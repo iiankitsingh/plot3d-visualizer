@@ -162,32 +162,33 @@ export default function Sidebar({
               ))}
             </div>
 
-            {/* Drag & Drop File Upload */}
-            <div
+            {/* Drag & Drop File Upload: native button also supports keyboard activation. */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,.geojson,.svg"
+              onChange={(e) => {
+                if (e.target.files && e.target.files[0]) {
+                  onFileUpload(e.target.files[0]);
+                }
+              }}
+              hidden
+            />
+            <button
+              type="button"
               onDragOver={handleDragOver}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className="mt-2 border-2 border-dashed border-slate-800 hover:border-sky-500/60 hover:bg-sky-500/5 rounded-xl p-3 text-center cursor-pointer transition-colors group"
+              className="mt-2 w-full border-2 border-dashed border-slate-800 hover:border-sky-500/60 hover:bg-sky-500/5 rounded-xl p-3 text-center cursor-pointer transition-colors group focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
             >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".json,.geojson,.svg"
-                onChange={(e) => {
-                  if (e.target.files && e.target.files[0]) {
-                    onFileUpload(e.target.files[0]);
-                  }
-                }}
-                className="hidden"
-              />
               <Upload className="w-4 h-4 mx-auto text-slate-400 group-hover:text-sky-400 transition-colors mb-1" />
-              <p className="text-xs font-medium text-slate-300 group-hover:text-white">
+              <span className="block text-xs font-medium text-slate-300 group-hover:text-white">
                 Import GeoJSON or SVG
-              </p>
-              <p className="text-[10px] text-slate-500 mt-0.5">
+              </span>
+              <span className="block text-[10px] text-slate-500 mt-0.5">
                 Drop .geojson, .json, or .svg file here
-              </p>
-            </div>
+              </span>
+            </button>
           </div>
 
           {/* 2. Procedural Extrusion Controls */}

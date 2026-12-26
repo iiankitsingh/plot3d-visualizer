@@ -65,6 +65,8 @@ Run the geometry regression suite with `npm test`. The regression suite validate
 npm run build
 python -m pip install playwright==1.66.1
 CHROME_EXECUTABLE="/path/to/Chrome" python tests/browser_smoke.py
+# Optional keyboard, mouse and drop import control regression:
+CHROME_EXECUTABLE="/path/to/Chrome" python tests/import_accessibility.py
 ```
 
 Verified on Apple M1 with Chrome 159.0.8154.113: all three bundled samples, restoring the villa, and a fictional courtyard upload displayed expected footprint, floor-area estimate and perimeter; canvas present and no page errors. Test uses an isolated sandboxed browser context and blocks non-local requests. This does not imply survey, engineering or structural certification.
