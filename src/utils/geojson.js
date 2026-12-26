@@ -27,10 +27,8 @@ function isGeographic(coords) {
   return coords.every(([x, y]) => Math.abs(x) <= 180 && Math.abs(y) <= 90);
 }
 
-// Convert geographic coordinates to local meters centered at first point
-function projectGeographicToMeters(rings) {
-  if (!rings.length || !rings[0].length) return rings;
-  const [refLng, refLat] = rings[0][0];
+// Convert geographic coordinates to local meters using a document-wide reference.
+function projectGeographicToMeters(rings, [refLng, refLat]) {
   const rad = Math.PI / 180;
   const earthRadius = 6378137; // WGS84 major axis
   const cosLat = Math.cos(refLat * rad);
@@ -62,6 +60,7 @@ export function parseGeoJSON(geojsonData) {
   const buildings = [];
   const boundaries = [];
 
+  const polygons = [];
   for (const feature of features) {
     if (!feature.geometry) continue;
     const geom = feature.geometry;
@@ -76,36 +75,46 @@ export function parseGeoJSON(geojsonData) {
     }
 
     for (const poly of polygonList) {
-      if (!poly || poly.length === 0) continue;
-      
-      // Check if coordinates are in degrees, convert to meters if needed
-      let processedRings = poly;
-      const flatCoords = poly.flat();
-      if (flatCoords.length > 0 && isGeographic(flatCoords)) {
-        processedRings = projectGeographicToMeters(poly);
-      }
+      if (!poly || !poly.length || !poly[0].length) continue;
+      polygons.push({ poly, props, isBoundary });
+    }
+  }
 
-      const outerRing = processedRings[0];
-      const innerHoles = processedRings.slice(1);
+  // Coordinate space belongs to the document, not each polygon. A local JSON
+  // layout can specify metres explicitly when its values resemble degrees.
+  const coordinateSpace = parsed.properties?.coordinateSpace;
+  if (coordinateSpace != null && !['meters', 'geographic'].includes(coordinateSpace)) {
+    throw new Error('coordinateSpace must be meters or geographic.');
+  }
+  const allCoordinates = polygons.flatMap(({ poly }) => poly.flat());
+  const geographic = coordinateSpace === 'geographic' ||
+    (coordinateSpace == null && allCoordinates.length > 0 && isGeographic(allCoordinates));
+  const reference = polygons[0]?.poly[0][0];
 
-      const area = computePolygonArea(outerRing);
-      const perimeter = computePolygonPerimeter(outerRing);
+  for (const { poly, props, isBoundary } of polygons) {
+    const processedRings = geographic ? projectGeographicToMeters(poly, reference) : poly;
+    const outerRing = processedRings[0];
+    const innerHoles = processedRings.slice(1);
 
-      const item = {
-        outerRing,
-        innerHoles,
-        area,
-        perimeter,
-        properties: props,
-        defaultFloors: props.defaultFloors || 2,
-        floorHeight: props.floorHeight || 3.0,
-      };
+    // The rendered extrusion excludes courtyards; the footprint must too.
+    const area = computePolygonArea(outerRing) -
+      innerHoles.reduce((total, hole) => total + computePolygonArea(hole), 0);
+    const perimeter = computePolygonPerimeter(outerRing);
 
-      if (isBoundary) {
-        boundaries.push(item);
-      } else {
-        buildings.push(item);
-      }
+    const item = {
+      outerRing,
+      innerHoles,
+      area,
+      perimeter,
+      properties: props,
+      defaultFloors: props.defaultFloors || 2,
+      floorHeight: props.floorHeight || 3.0,
+    };
+
+    if (isBoundary) {
+      boundaries.push(item);
+    } else {
+      buildings.push(item);
     }
   }
 

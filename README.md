@@ -43,6 +43,32 @@
 
 ---
 
+## Coordinate space and footprint metrics
+
+Bundled floor plans are local planar metre layouts. For a local JSON import, set
+the document-level `properties.coordinateSpace` to `"meters"` explicitly,
+especially if coordinates are small enough to resemble longitude/latitude.
+For longitude/latitude input, use `"geographic"`; if omitted, the parser
+retains its existing degree-range heuristic at document level. Geographic
+features share an approximate local equirectangular projection reference so
+their relative positions are preserved. This approximation is intended for
+small visualization extents, not surveying, legal boundaries or engineering
+measurement. Valid Polygon/MultiPolygon exterior and interior rings are
+assumed, as in ordinary GeoJSON. Footprint area excludes interior holes;
+the perimeter statistic remains the sum of exterior ring lengths. The
+floor-area estimate is net footprint multiplied by the selected floor count,
+not a certified floor-area statistic.
+
+Run the geometry regression suite with `npm test`. The regression suite validated 10 cases, including actual Three.js cap triangulation and courtyard extrusion. Production build and lint completed (existing unrelated lint warnings). An optional real-browser smoke test uses a local built app and synthetic uploads only:
+
+```sh
+npm run build
+python -m pip install playwright==1.66.1
+CHROME_EXECUTABLE="/path/to/Chrome" python tests/browser_smoke.py
+```
+
+Verified on Apple M1 with Chrome 159.0.8154.113: all three bundled samples, restoring the villa, and a fictional courtyard upload displayed expected footprint, floor-area estimate and perimeter; canvas present and no page errors. Test uses an isolated sandboxed browser context and blocks non-local requests. This does not imply survey, engineering or structural certification.
+
 ## 🛠️ Tech Stack
 
 | Technology | Role |
