@@ -3,6 +3,7 @@
   "name": "Metropolitan Commercial Center",
   "description": "Urban commercial zoning block with street setbacks and service plaza",
   "properties": {
+    "coordinateSpace": "meters",
     "siteAreaM2": 1800,
     "zoning": "C-3 Commercial High Density",
     "maxFloors": 16,

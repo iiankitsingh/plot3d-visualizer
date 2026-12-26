@@ -3,6 +3,7 @@
   "name": "Penthouse Architectural Suite",
   "description": "Luxury floor plan featuring living hall, dual terraces, and central atrium light-well",
   "properties": {
+    "coordinateSpace": "meters",
     "siteAreaM2": 420,
     "zoning": "R-4 High Rise Residential",
     "maxFloors": 1,
