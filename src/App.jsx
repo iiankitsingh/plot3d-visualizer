@@ -27,15 +27,23 @@ export default function App() {
   const [measurements, setMeasurements] = useState([]);
   const [notification, setNotification] = useState(null);
   const canvasRef = useRef(null);
+  const plotRequest = useRef(0);
+  const toastTimer = useRef(null);
+  useEffect(() => () => {
+    plotRequest.current += 1;
+    clearTimeout(toastTimer.current);
+  }, []);
 
   // Show temporary toast notification
   const showToast = (message, type = 'success') => {
     setNotification({ message, type });
-    setTimeout(() => setNotification(null), 4000);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setNotification(null), 4000);
   };
 
   // Load sample plot data
   const loadSample = async (sampleId) => {
+    const request = ++plotRequest.current;
     try {
       if (BUNDLED_SAMPLES[sampleId]) {
         const parsed = parseGeoJSON(BUNDLED_SAMPLES[sampleId]);
@@ -62,6 +70,7 @@ export default function App() {
       const res = await fetch(path);
       if (!res.ok) throw new Error(`HTTP error ${res.status}`);
       const data = await res.json();
+      if (request !== plotRequest.current) return;
       const parsed = parseGeoJSON(data);
       setPlotData(parsed);
       setSelectedSample(sampleId);
@@ -74,6 +83,7 @@ export default function App() {
       setMeasurements([]);
       showToast(`Loaded "${parsed.name}"`);
     } catch (err) {
+      if (request !== plotRequest.current) return;
       console.error('Failed to load sample plot:', err);
       showToast(`Failed to load plot: ${err.message}`, 'error');
     }
@@ -88,10 +98,13 @@ export default function App() {
 
   // Handle file uploads (GeoJSON or SVG)
   const handleFileUpload = async (file) => {
+    const request = ++plotRequest.current;
     const fileName = file.name.toLowerCase();
     const reader = new FileReader();
 
     reader.onload = (e) => {
+      // A slower earlier file read must not replace a newer sample or import.
+      if (request !== plotRequest.current) return;
       try {
         const text = e.target.result;
         let parsed = null;
@@ -121,6 +134,7 @@ export default function App() {
     };
 
     reader.onerror = () => {
+      if (request !== plotRequest.current) return;
       showToast('Error reading file.', 'error');
     };
 

@@ -194,9 +194,10 @@ export default function Sidebar({
               type="file"
               accept=".json,.geojson,.svg"
               onChange={(e) => {
-                if (e.target.files && e.target.files[0]) {
-                  onFileUpload(e.target.files[0]);
-                }
+                const file = e.target.files?.[0];
+                // Allow selecting the same local filename again, including a retry.
+                e.target.value = '';
+                if (file) onFileUpload(file);
               }}
               hidden
             />

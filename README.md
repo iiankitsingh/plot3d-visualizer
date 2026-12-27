@@ -76,6 +76,8 @@ python -m pip install playwright==1.66.1
 CHROME_EXECUTABLE="/path/to/Chrome" python tests/browser_smoke.py
 # Optional keyboard, mouse and drop import control regression:
 CHROME_EXECUTABLE="/path/to/Chrome" python tests/import_accessibility.py
+# Optional delayed local import selection, retry and notification regression:
+CHROME_EXECUTABLE="/path/to/Chrome" python tests/import_selection_race.py
 # Optional illustrative sun controls and angle readout regression:
 CHROME_EXECUTABLE="/path/to/Chrome" python tests/sun_compass_browser.py
 # Optional unfinished measurement lifecycle regression:
