@@ -26,7 +26,7 @@
 - **Wireframe Toggle**: Instant switch between solid shaded render and CAD wireframe modes.
 
 ### 📐 2. Interactive Dimensioning Tool
-- **2-Point Tape Measure**: Click any two points on building surfaces, corners, or ground to measure real-world distance.
+- **2-Point Tape Measure**: Click two points on the demonstration ground plane to display an illustrative model distance. Deactivating cancels an unfinished measurement, and loading another plot clears the old measurements. This is not a surveyed or engineering measurement.
 - **Dynamic 3D Badges**: Floating dimension labels anchored in 3D space with tick caps and endpoint markers.
 - **Dual Units**: Seamless toggle between Metric (**meters**) and Imperial (**feet**).
 - **Automated Spatial Statistics**: Real-time calculation of Building Footprint ($m^2$ / $sq\ ft$), Gross Floor Area ($GFA$), Perimeter, and Height.
@@ -69,6 +69,8 @@ CHROME_EXECUTABLE="/path/to/Chrome" python tests/browser_smoke.py
 CHROME_EXECUTABLE="/path/to/Chrome" python tests/import_accessibility.py
 # Optional illustrative sun controls and angle readout regression:
 CHROME_EXECUTABLE="/path/to/Chrome" python tests/sun_compass_browser.py
+# Optional unfinished measurement lifecycle regression:
+CHROME_EXECUTABLE="/path/to/Chrome" python tests/measurement_lifecycle.py
 ```
 
 Verified on Apple M1 with Chrome 159.0.8154.113: all three bundled samples, restoring the villa, and a fictional courtyard upload displayed expected footprint, floor-area estimate and perimeter; canvas present and no page errors. Test uses an isolated sandboxed browser context and blocks non-local requests. This does not imply survey, engineering or structural certification.

@@ -45,6 +45,7 @@ export default function App() {
           setFloors(parsed.buildings[0].defaultFloors || 3);
           setFloorHeight(parsed.buildings[0].floorHeight || 3.2);
         }
+        setIsMeasuring(false);
         setMeasurements([]);
         showToast(`Loaded "${parsed.name}"`);
         return;
@@ -69,6 +70,7 @@ export default function App() {
         setFloors(parsed.buildings[0].defaultFloors || 3);
         setFloorHeight(parsed.buildings[0].floorHeight || 3.2);
       }
+      setIsMeasuring(false);
       setMeasurements([]);
       showToast(`Loaded "${parsed.name}"`);
     } catch (err) {
@@ -105,6 +107,7 @@ export default function App() {
 
         setPlotData(parsed);
         setSelectedSample('custom');
+        setIsMeasuring(false);
         setMeasurements([]);
         if (parsed.buildings && parsed.buildings[0]) {
           setFloors(parsed.buildings[0].defaultFloors || 2);

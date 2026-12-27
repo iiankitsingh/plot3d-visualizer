@@ -142,8 +142,9 @@ export default function Scene({
       {/* 3D Orientation Compass */}
       <CompassGizmo radius={22} />
 
-      {/* Dimensioning / Measurement Tool */}
+      {/* New measurement mode starts a new draft; completed state stays in App. */}
       <DimensionTool
+        key={isMeasuring ? "measuring" : "idle"}
         isActive={isMeasuring}
         unit={unit}
         measurements={measurements}
@@ -153,6 +154,7 @@ export default function Scene({
       {/* Orbit Controls (disabled while actively placing measurement points) */}
       <OrbitControls
         makeDefault
+        enabled={!isMeasuring}
         enableDamping
         dampingFactor={0.06}
         maxPolarAngle={Math.PI / 2 - 0.05} // Prevent camera going below ground

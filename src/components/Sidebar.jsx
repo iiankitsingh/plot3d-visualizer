@@ -308,6 +308,7 @@ export default function Sidebar({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setIsMeasuring(!isMeasuring)}
+                aria-pressed={isMeasuring}
                 className={`flex-1 py-2 px-3 rounded-lg text-xs font-medium flex items-center justify-center gap-2 transition-colors border ${
                   isMeasuring
                     ? 'bg-amber-500/20 text-amber-300 border-amber-500/50 shadow-md animate-pulse'
@@ -320,7 +321,7 @@ export default function Sidebar({
 
               {measurements.length > 0 && (
                 <button
-                  onClick={() => setMeasurements([])}
+                  onClick={() => { setIsMeasuring(false); setMeasurements([]); }}
                   className="p-2 bg-slate-900 hover:bg-rose-950/40 text-slate-400 hover:text-rose-400 border border-slate-800 rounded-lg transition-colors"
                   title="Clear all measurements"
                 >
@@ -331,7 +332,7 @@ export default function Sidebar({
 
             {isMeasuring && (
               <p className="text-[11px] text-amber-300/80 italic bg-amber-950/30 p-2 rounded-lg border border-amber-500/20">
-                Click anywhere on the building, edges, or ground to measure setbacks or spans.
+                Click two ground-plane points for an illustrative distance. Turn off the tool to cancel an unfinished measurement; switch plots to start fresh.
               </p>
             )}
           </div>

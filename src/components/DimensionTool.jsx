@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useThree } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
 import * as THREE from 'three';
 
@@ -11,7 +10,6 @@ export default function DimensionTool({
 }) {
   const [startPoint, setStartPoint] = useState(null);
   const [hoverPoint, setHoverPoint] = useState(null);
-  const { raycaster, scene } = useThree();
 
   const toDisplayUnit = (distMeters) => {
     if (unit === 'ft') {
@@ -66,16 +64,15 @@ export default function DimensionTool({
       : null;
 
   return (
-    <group
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-    >
+    <group>
       {/* Invisible broad raycast plane on ground when measuring */}
       {isActive && (
         <mesh
           rotation={[-Math.PI / 2, 0, 0]}
           position={[0, 0, 0]}
           visible={false}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
         >
           <planeGeometry args={[500, 500]} />
           <meshBasicMaterial />
@@ -130,7 +127,7 @@ export default function DimensionTool({
       })}
 
       {/* Active in-progress measurement line */}
-      {startPoint && hoverPoint && (
+      {isActive && startPoint && hoverPoint && (
         <group>
           <Line
             points={[startPoint, hoverPoint]}
