@@ -2,6 +2,7 @@
  * SVG 2D layout parser for floor plans and plot boundaries
  */
 import { computePolygonArea, computePolygonPerimeter } from './geojson';
+import { parseLinearSvgPath } from './linearSvgPath';
 
 export function parseSVG(svgText) {
   const parser = new DOMParser();
@@ -9,6 +10,12 @@ export function parseSVG(svgText) {
 
   const buildings = [];
   const boundaries = [];
+
+  for (const element of doc.querySelectorAll('polygon, polyline, rect, path')) {
+    if (element.closest('[transform]')) {
+      throw new Error('SVG transforms are not supported; use flattened linear geometry.');
+    }
+  }
 
   // Helper to parse point strings "x1,y1 x2,y2 ..."
   const parsePointsString = (str) => {
@@ -73,53 +80,27 @@ export function parseSVG(svgText) {
     }
   });
 
-  // 3. Simple fallback for <path> elements with M, L, Z commands
+  // 3. One closed linear fill path; reject unsupported commands instead of
+  // silently dropping vertices or merging separate subpaths.
   const paths = doc.querySelectorAll('path');
   paths.forEach((path, index) => {
     const d = path.getAttribute('d');
-    if (!d) return;
-    const matches = d.match(/[MLHVZmlhvz][^MLHVZmlhvz]*/g);
-    if (!matches) return;
-
-    const ring = [];
-    let curX = 0, curY = 0;
-    for (const seg of matches) {
-      const cmd = seg[0];
-      const numbers = seg.slice(1).trim().split(/[\s,]+/).map(parseFloat).filter(n => !isNaN(n));
-      if (cmd === 'M' || cmd === 'L') {
-        if (numbers.length >= 2) {
-          curX = numbers[0];
-          curY = numbers[1];
-          ring.push([curX, curY]);
-        }
-      } else if (cmd === 'm' || cmd === 'l') {
-        if (numbers.length >= 2) {
-          curX += numbers[0];
-          curY += numbers[1];
-          ring.push([curX, curY]);
-        }
-      } else if (cmd === 'H') {
-        if (numbers.length >= 1) { curX = numbers[0]; ring.push([curX, curY]); }
-      } else if (cmd === 'V') {
-        if (numbers.length >= 1) { curY = numbers[0]; ring.push([curX, curY]); }
-      } else if (cmd === 'Z' || cmd === 'z') {
-        if (ring.length > 0) {
-          ring.push([...ring[0]]);
-        }
-      }
+    if (!d || !d.trim()) return;
+    const ring = parseLinearSvgPath(d);
+    const area = computePolygonArea(ring);
+    const perimeter = computePolygonPerimeter(ring);
+    if (!Number.isFinite(area) || area <= 0 || !Number.isFinite(perimeter)) {
+      throw new Error('SVG linear path has no finite positive footprint.');
     }
-
-    if (ring.length >= 3) {
-      buildings.push({
-        outerRing: ring,
-        innerHoles: [],
-        area: computePolygonArea(ring),
-        perimeter: computePolygonPerimeter(ring),
-        properties: { name: path.id || `SVG Path ${index + 1}` },
-        defaultFloors: 2,
-        floorHeight: 3.0,
-      });
-    }
+    buildings.push({
+      outerRing: ring,
+      innerHoles: [],
+      area,
+      perimeter,
+      properties: { name: path.id || `SVG Path ${index + 1}` },
+      defaultFloors: 2,
+      floorHeight: 3.0,
+    });
   });
 
   if (buildings.length === 0) {

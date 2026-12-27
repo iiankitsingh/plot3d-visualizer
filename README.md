@@ -18,7 +18,7 @@
 
 ### 🏢 1. Procedural Floor Plan & Plot Extrusion
 - **Instant Demo Load**: Bundled with 3 architectural presets (Suburban Villa with setbacks, Metropolitan Commercial Tower, Luxury Penthouse floor plan).
-- **Universal 2D Import**: Drag-and-drop or upload custom `.geojson`, `.json`, or `.svg` floor plan layouts.
+- **2D Import**: Drag-and-drop or upload custom `.geojson`, `.json`, or simple flattened linear `.svg` layouts.
 - **Dynamic Floor Control**: Parametric height adjustment (1 to 24 floors, 2.5m to 5.0m floor-to-floor height).
 - **Floor Slab Visualization**: Distinct architectural floor-slab divider bands generated at each floor level.
 - **Setback & Property Lines**: Real-world boundary line overlays rendered on the ground plane.
@@ -59,6 +59,15 @@ the perimeter statistic remains the sum of exterior ring lengths. The
 floor-area estimate is net footprint multiplied by the selected floor count,
 not a certified floor-area statistic.
 
+SVG import supports basic polygons, polylines, rectangles and a single
+linear fill path per path element (`M/m`, `L/l`, `H/h`, `V/v`, `Z/z`),
+including repeated coordinate operands and relative moves. Explicit SVG
+transforms, curves and multiple subpaths are rejected rather than treated as
+partial geometry. Flatten transformed artwork or convert each linear contour
+before importing. SVG coordinates are illustrative model units, with the
+existing large-span normalization; SVG viewBox, CSS styling and physical
+document units are not a surveyed scale, structural or engineering measurement.
+
 Run the geometry regression suite with `npm test`. The regression suite includes actual Three.js cap triangulation, courtyard extrusion, keyboard import and the illustrative light orientation/readout across all 241 slider stops. Production build and lint completed (existing unrelated lint warnings). An optional real-browser smoke test uses a local built app and synthetic uploads only:
 
 ```sh
@@ -71,6 +80,8 @@ CHROME_EXECUTABLE="/path/to/Chrome" python tests/import_accessibility.py
 CHROME_EXECUTABLE="/path/to/Chrome" python tests/sun_compass_browser.py
 # Optional unfinished measurement lifecycle regression:
 CHROME_EXECUTABLE="/path/to/Chrome" python tests/measurement_lifecycle.py
+# Optional linear SVG import and unsupported-geometry regression:
+CHROME_EXECUTABLE="/path/to/Chrome" python tests/svg_path_browser.py
 ```
 
 Verified on Apple M1 with Chrome 159.0.8154.113: all three bundled samples, restoring the villa, and a fictional courtyard upload displayed expected footprint, floor-area estimate and perimeter; canvas present and no page errors. Test uses an isolated sandboxed browser context and blocks non-local requests. This does not imply survey, engineering or structural certification.
