@@ -51,7 +51,9 @@ export default function SunSlider({
           type="range"
           min="6.0"
           max="18.0"
-          step="0.1"
+          step="0.05"
+          aria-label="Illustrative sun time"
+          aria-valuetext={sunParams.formattedTime}
           value={timeOfDay}
           onChange={(e) => {
             setIsPlaying(false);
@@ -77,6 +79,8 @@ export default function SunSlider({
           Azimuth: <span className="text-slate-200 font-semibold">{sunParams.azimuthDeg}°</span>
         </div>
       </div>
+
+      <p className="text-[10px] text-slate-400">Illustrative solar arc; not location- or date-specific daylight analysis.</p>
 
       {/* Presets & Animation Controls */}
       <div className="flex items-center justify-between gap-1 pt-1 border-t border-slate-800/60">

@@ -8,7 +8,7 @@
 [![Tailwind CSS](https://img.shields.io/badge/TailwindCSS-v3-38bdf8?logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
 [![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)](https://vite.dev/)
 
-> **Interactive 3D real estate and spatial plot visualizer for land plots, floor plans, and zoning blocks in WebGL with procedural extrusion, interactive dimensioning, and real-time sun-path shadow analysis.**
+> **Interactive 3D real estate and spatial plot visualizer for land plots, floor plans, and zoning blocks in WebGL with procedural extrusion, interactive dimensioning, and illustrative sun-path shadows.**
 
 🔗 **Live Demo:** [https://iiankitsingh.github.io/plot3d-visualizer/](https://iiankitsingh.github.io/plot3d-visualizer/)
 
@@ -32,11 +32,11 @@
 - **Automated Spatial Statistics**: Real-time calculation of Building Footprint ($m^2$ / $sq\ ft$), Gross Floor Area ($GFA$), Perimeter, and Height.
 
 ### ☀️ 3. Real-Time Sun-Path Simulation & Shadows
-- **Interactive Solar Arc**: Time-of-day slider (6:00 AM to 6:00 PM) recalculating sun position, azimuth, and elevation in real time.
+- **Interactive Solar Arc**: Time-of-day slider (6:00 AM to 6:00 PM) adjusting an illustrative East–South–West arc with azimuth clockwise from scene North and elevation matching the rendered light. Not location- or date-specific daylight analysis.
 - **Dynamic Lighting & Color Temperature**: Dawn/dusk warm amber tones transition smoothly into crisp midday sunlight.
-- **High-Resolution Soft Shadows**: PCF shadow mapping with realistic cast shadows on building masses and ground grids.
-- **3D Compass Gizmo**: Cardinal orientation indicators (North, South, East, West) to align building orientation with solar angles.
-- **Solar Animation**: Play/pause solar cycle to watch shadows sweep across the massing model.
+- **High-Resolution Soft Shadows**: PCF shadow mapping with visual cast shadows on building masses and ground grids.
+- **3D Compass Gizmo**: Cardinal orientation indicators (North, South, East, West) to align the illustrative light with scene axes (North −Z, East +X, South +Z, West −X).
+- **Solar Animation**: Play/pause solar cycle to watch shadows sweep across the massing model. The fixed arc/height is a graphics demonstration, not an astronomical model, survey or engineering daylight assessment.
 
 ### 📸 4. High-Res Snapshot Export
 - One-click snapshot capture downloading a clean PNG image of the current 3D viewport.
@@ -59,7 +59,7 @@ the perimeter statistic remains the sum of exterior ring lengths. The
 floor-area estimate is net footprint multiplied by the selected floor count,
 not a certified floor-area statistic.
 
-Run the geometry regression suite with `npm test`. The regression suite validated 10 cases, including actual Three.js cap triangulation and courtyard extrusion. Production build and lint completed (existing unrelated lint warnings). An optional real-browser smoke test uses a local built app and synthetic uploads only:
+Run the geometry regression suite with `npm test`. The regression suite includes actual Three.js cap triangulation, courtyard extrusion, keyboard import and the illustrative light orientation/readout across all 241 slider stops. Production build and lint completed (existing unrelated lint warnings). An optional real-browser smoke test uses a local built app and synthetic uploads only:
 
 ```sh
 npm run build
@@ -67,6 +67,8 @@ python -m pip install playwright==1.66.1
 CHROME_EXECUTABLE="/path/to/Chrome" python tests/browser_smoke.py
 # Optional keyboard, mouse and drop import control regression:
 CHROME_EXECUTABLE="/path/to/Chrome" python tests/import_accessibility.py
+# Optional illustrative sun controls and angle readout regression:
+CHROME_EXECUTABLE="/path/to/Chrome" python tests/sun_compass_browser.py
 ```
 
 Verified on Apple M1 with Chrome 159.0.8154.113: all three bundled samples, restoring the villa, and a fictional courtyard upload displayed expected footprint, floor-area estimate and perimeter; canvas present and no page errors. Test uses an isolated sandboxed browser context and blocks non-local requests. This does not imply survey, engineering or structural certification.

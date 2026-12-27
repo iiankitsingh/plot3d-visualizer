@@ -1,5 +1,5 @@
 /**
- * Solar position and lighting simulation calculations
+ * Illustrative solar arc and lighting calculations (not an astronomical ephemeris)
  */
 
 export function computeSunParameters(timeOfDayHours) {
@@ -10,14 +10,16 @@ export function computeSunParameters(timeOfDayHours) {
   // Sun elevation angle: 0 at sunrise/sunset, peaks at ~65 degrees at solar noon (12:00)
   const elevationRad = Math.sin(progress * Math.PI) * (65 * Math.PI / 180);
   
-  // Sun azimuth angle: traverses from East (morning, -X) across South (+Z) to West (evening, +X)
-  // East is -90 deg (-pi/2), South is 0 deg, West is +90 deg (+pi/2)
-  const azimuthRad = (progress - 0.5) * Math.PI;
+  // Compass convention: clockwise from North (-Z), through East (+X),
+  // South (+Z), to West (-X). This is an illustrative, fixed southern arc.
+  const azimuthRad = (progress + 0.5) * Math.PI;
 
   const sunDistance = 45; // Distance from center
   const x = Math.sin(azimuthRad) * Math.cos(elevationRad) * sunDistance;
   const y = Math.max(1.5, Math.sin(elevationRad) * sunDistance);
-  const z = Math.cos(azimuthRad) * Math.cos(elevationRad) * sunDistance;
+  const z = -Math.cos(azimuthRad) * Math.cos(elevationRad) * sunDistance;
+  // Report the actual rendered elevation, including the existing visual floor.
+  const renderedElevationRad = Math.atan2(y, Math.hypot(x, z));
 
   // Color temperature & lighting progression
   let sunColor = '#ffffff';
@@ -58,8 +60,8 @@ export function computeSunParameters(timeOfDayHours) {
 
   return {
     position: [x, y, z],
-    elevationDeg: Math.round((elevationRad * 180) / Math.PI),
-    azimuthDeg: Math.round(((azimuthRad * 180) / Math.PI + 180) % 360),
+    elevationDeg: Math.round((renderedElevationRad * 180) / Math.PI),
+    azimuthDeg: Math.round((Math.atan2(x, -z) * 180 / Math.PI + 360) % 360) % 360,
     sunColor,
     ambientColor,
     sunIntensity,
