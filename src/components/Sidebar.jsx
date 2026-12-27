@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
   Layers,
   Upload,
@@ -47,6 +47,23 @@ export default function Sidebar({
 }) {
   const fileInputRef = useRef(null);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const openPanelRef = useRef(null);
+  const closePanelRef = useRef(null);
+  const restoreFocus = useRef(false);
+
+  const togglePanel = (collapsed) => {
+    restoreFocus.current = true;
+    setIsCollapsed(collapsed);
+  };
+
+  // The destination control is mounted/visible only after the mode changes.
+  // Do not steal focus on the initial render.
+  useLayoutEffect(() => {
+    if (!restoreFocus.current) return;
+    restoreFocus.current = false;
+    const target = isCollapsed ? openPanelRef.current : closePanelRef.current;
+    target?.focus({ preventScroll: true });
+  }, [isCollapsed]);
 
   const samplePlots = [
     { id: 'villa', name: 'Suburban Villa & Lot', file: 'samples/villa-plot.json' },
@@ -96,8 +113,11 @@ export default function Sidebar({
       {/* Floating Toggle Button when Sidebar is Collapsed */}
       {isCollapsed && (
         <button
-          onClick={() => setIsCollapsed(false)}
-          className="absolute top-4 left-4 z-40 p-2.5 bg-slate-900/90 text-sky-400 hover:text-white rounded-xl border border-slate-700/80 shadow-2xl backdrop-blur-md transition-transform hover:scale-105"
+          ref={openPanelRef}
+          aria-controls="plot3d-control-panel"
+          aria-expanded={false}
+          onClick={() => togglePanel(false)}
+          className="absolute top-4 left-4 z-40 p-2.5 bg-slate-900/90 text-sky-400 hover:text-white rounded-xl border border-slate-700/80 shadow-2xl backdrop-blur-md transition-transform hover:scale-105 focus-visible:ring-2 focus-visible:ring-sky-400"
           title="Open Control Panel"
         >
           <ChevronRight className="w-5 h-5" />
@@ -106,6 +126,9 @@ export default function Sidebar({
 
       {/* Main Sidebar Container */}
       <aside
+        id="plot3d-control-panel"
+        inert={isCollapsed}
+        aria-hidden={isCollapsed}
         className={`fixed top-0 left-0 h-full z-30 w-80 md:w-96 bg-slate-950/95 border-r border-slate-800 shadow-2xl backdrop-blur-xl transition-transform duration-300 flex flex-col ${
           isCollapsed ? '-translate-x-full' : 'translate-x-0'
         }`}
@@ -129,8 +152,11 @@ export default function Sidebar({
             </div>
           </div>
           <button
-            onClick={() => setIsCollapsed(true)}
-            className="p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors"
+            ref={closePanelRef}
+            aria-controls="plot3d-control-panel"
+            aria-expanded={!isCollapsed}
+            onClick={() => togglePanel(true)}
+            className="p-1.5 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-sky-400"
             title="Collapse Sidebar"
           >
             <ChevronLeft className="w-5 h-5" />
